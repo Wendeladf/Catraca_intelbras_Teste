@@ -75,65 +75,7 @@
 
         <hr class="my-4" />
 
-        <div class="row g-3">
-          <div class="col-md-6">
-            <div class="card">
-              <div class="card-body">
-                <h5 class="card-title">Vouchers (ponto turístico)</h5>
-                <div class="mb-2">
-                  <label class="form-label">Código</label>
-                  <input id="voucher_code" class="form-control" placeholder="VOUCHER-123">
-                </div>
-                <div class="row">
-                  <div class="col">
-                    <label class="form-label">Validade Início</label>
-                    <input id="voucher_from" class="form-control" value="2025-10-08 00:00:00">
-                  </div>
-                  <div class="col">
-                    <label class="form-label">Validade Fim</label>
-                    <input id="voucher_to" class="form-control" value="2025-10-09 00:00:00">
-                  </div>
-                </div>
-                <div class="mt-2 d-flex gap-2">
-                  <button class="btn btn-outline-primary" onclick="createVoucher()">Criar Voucher</button>
-                  <button class="btn btn-outline-secondary" onclick="listVouchers()">Listar Vouchers</button>
-                </div>
-
-                <hr/>
-                <h6>Resgatar Voucher</h6>
-                <div class="mb-2">
-                  <input id="voucher_code_redeem" class="form-control" placeholder="VOUCHER-123">
-                </div>
-                <div class="d-flex gap-2">
-                  <button class="btn btn-success" onclick="redeemVoucher(true)">Resgatar (dry)</button>
-                  <button class="btn btn-danger" onclick="redeemVoucher(false)">Resgatar (real)</button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="col-md-6">
-            <div class="card">
-              <div class="card-body">
-                <h5 class="card-title">Reconhecimento Facial (teste)</h5>
-                <div class="mb-2">
-                  <label class="form-label">User ID para enroll</label>
-                  <input id="face_user_id" class="form-control" placeholder="tourist1">
-                </div>
-                <div class="mb-2">
-                  <label class="form-label">Upload imagem para enroll/recognize</label>
-                  <input id="face_file" type="file" class="form-control">
-                </div>
-                <div class="d-flex gap-2">
-                  <button class="btn btn-outline-primary" onclick="uploadFace()">Enroll (upload)</button>
-                  <button class="btn btn-outline-secondary" onclick="recognizeFace()">Recognize</button>
-                  <button class="btn btn-outline-dark" onclick="captureSnapshot()">Capture Snapshot</button>
-                </div>
-                <div class="mt-2 text-muted small">Observação: reconhecimento local requer pillow + imagehash no servidor.</div>
-              </div>
-            </div>
-          </div>
-        </div>
+      
 
       <footer class="mt-4 text-muted small">Desenvolvido para testes locais. Use em rede segura.</footer>
     </div>
@@ -163,74 +105,7 @@
         }
       }
 
-      async function createVoucher(){
-        const code = document.getElementById('voucher_code').value;
-        const from = document.getElementById('voucher_from').value;
-        const to = document.getElementById('voucher_to').value;
-        const data = new FormData(document.getElementById('frm'));
-        data.append('code', code);
-        data.append('valid_from', from);
-        data.append('valid_to', to);
-        data.append('doors', '1');
-        const res = await fetch('/voucher/create', {method:'POST', body: data});
-        const j = await res.json();
-        if(j.ok) document.getElementById('result').textContent = JSON.stringify(j.result, null, 2);
-        else document.getElementById('result').textContent = 'ERRO: '+j.msg;
-      }
-
-      async function listVouchers(){
-        const params = new URLSearchParams(new FormData(document.getElementById('frm')));
-        const res = await fetch('/voucher/list?'+params.toString());
-        const j = await res.json();
-        if(j.ok) document.getElementById('result').textContent = JSON.stringify(j.result, null, 2);
-        else document.getElementById('result').textContent = 'ERRO: '+j.msg;
-      }
-
-      async function redeemVoucher(dry){
-        const code = document.getElementById('voucher_code_redeem').value;
-        const data = new FormData(document.getElementById('frm'));
-        data.append('code', code);
-        data.append('dry', dry ? 'true' : 'false');
-        const res = await fetch('/voucher/redeem', {method:'POST', body: data});
-        const j = await res.json();
-        if(j.ok) document.getElementById('result').textContent = JSON.stringify(j.result, null, 2);
-        else document.getElementById('result').textContent = 'ERRO: '+j.msg;
-      }
-
-      async function uploadFace(){
-        const user = document.getElementById('face_user_id').value;
-        const file = document.getElementById('face_file').files[0];
-        if(!file){ document.getElementById('result').textContent = 'Escolha um arquivo'; return; }
-        const data = new FormData(document.getElementById('frm'));
-        data.append('user_id', user);
-        data.append('file', file);
-        const res = await fetch('/faces/upload', {method:'POST', body: data});
-        const j = await res.json();
-        if(j.ok) document.getElementById('result').textContent = JSON.stringify(j.result, null, 2);
-        else document.getElementById('result').textContent = 'ERRO: '+j.msg;
-      }
-
-      async function recognizeFace(){
-        const file = document.getElementById('face_file').files[0];
-        if(!file){ document.getElementById('result').textContent = 'Escolha um arquivo'; return; }
-        const data = new FormData(document.getElementById('frm'));
-        data.append('file', file);
-        const res = await fetch('/faces/recognize', {method:'POST', body: data});
-        const j = await res.json();
-        if(j.ok) document.getElementById('result').textContent = JSON.stringify(j.result, null, 2);
-        else document.getElementById('result').textContent = 'ERRO: '+j.msg;
-      }
-
-      async function captureSnapshot(){
-        const data = new FormData(document.getElementById('frm'));
-        const res = await fetch('/snapshot', {method:'POST', body: data});
-        const j = await res.json();
-        if(j.ok){
-          document.getElementById('result').textContent = JSON.stringify(j, null, 2);
-        } else {
-          document.getElementById('result').textContent = 'ERRO: '+j.msg;
-        }
-      }
+      
     </script>
   </body>
 </html>
